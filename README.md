@@ -1,44 +1,71 @@
-# PlantDOC
+# PlantDOC 2.0
 
-PlantDOC is a static, zero-cost starter website based on the supplied original project. It runs in a modern browser and does not require a build step, account, database or paid service.
+A static, zero-build plant-care website with a Cloudflare Workers AI backend.
 
-## Files
-- `index.html` — page structure and content
-- `style.css` — responsive visual design
-- `script.js` — plant collection, browser storage, symptom guidance, photo preview, import/export
-- `README.md` — setup, limitations and launch notes
+## Included
 
-## Run locally
-Open `index.html` in a modern browser, or use VS Code Live Server. The Google Fonts import is optional; the site falls back to system fonts if offline.
+- Plant Doctor text symptom assessment.
+- AI photo assessment using Cloudflare Workers AI Moondream 3.1.
+- Follow-up Plant Doctor chat.
+- Diagnosis history stored in the current browser.
+- My Plants collection, soil-check reminders, export/import.
+- Care planner and activity log stored in the current browser.
+- Nursery workspace demo for local listings and local booking enquiries.
+- Find Plants marketplace preview and Garden Store product discovery.
 
-## Included in this version
-- Responsive mobile and desktop layout
-- Add/remove plants, search and filter
-- Soil-check reminder dates (a prompt to check soil, not an automatic watering prescription)
-- Local browser storage
-- JSON backup export and import
-- Symptom-based educational guidance for seven common observations
-- Photo upload, preview and structured visual-inspection checklist
-- Garden essentials section with general shopping-search links
-- Premium teaser with no payment collection
+## Important limits before public launch
 
-## Important: photo AI is not connected yet
-The photo feature currently previews the selected image and provides a checklist. It does **not** identify plant diseases from image pixels. A real AI diagnosis requires an external inference service and a secure server-side integration. Do not put a private API key in `script.js` or any browser code. A free static host cannot safely conceal a secret key. Before enabling this feature, choose a provider, review its free-tier limits and data terms, and implement a serverless proxy with the key stored as a server-side secret. Diagnosis should remain probabilistic and should not prescribe pesticides without confirmation.
+This project is a working static-site prototype, not a complete multi-user commerce platform.
 
-## Monetisation status
-- The garden shop currently uses ordinary Amazon India search links, not affiliate tracking links. They do not earn commission as configured.
-- To monetise, join an affiliate programme whose terms permit your traffic and content, create approved tracking links, replace the ordinary URLs, and show a clear affiliate disclosure near the links.
-- Premium is only a coming-soon section. No payment gateway, subscription, account system or paid feature is implemented.
-- Ad revenue requires approval by an advertising provider and compliance with its policies. Do not add ads until the site has useful original content and a privacy policy.
+- Plant collection, chat history, diagnosis history, care logs, demo nursery listings and demo booking requests use `localStorage`. They do not sync across devices and are not visible to other users.
+- Marketplace sample nurseries/listings are illustrative. Do not represent them as verified sellers or live inventory.
+- Booking requests currently save in the visitor's browser. They are not sent to a nursery.
+- Nursery workspace is a local demo, not secure seller authentication or a shared admin dashboard.
+- Amazon links are ordinary search links, not affiliate-tagged links. Join Amazon Associates, generate compliant tagged links, and add a clear affiliate disclosure before earning commissions.
+- Premium/subscriptions and payment collection are not implemented.
+- AI outputs are probabilistic educational guidance, not confirmed diagnoses. Users should verify before applying treatments.
 
-## Before public launch
-1. Replace or configure the domain and hosting.
-2. Add a privacy policy describing local storage, analytics, affiliate links and any future image processing.
-3. Add contact details and terms of use.
-4. Test on Android, iOS and desktop browsers.
-5. Verify all shopping destinations and affiliate programme requirements.
-6. Add real AI only through a server-side integration; test with expert-reviewed examples.
-7. Add accessible image alt text and test keyboard navigation.
+For real nursery accounts, shared plant listings, image storage, booking delivery, role-based access, moderation and cross-device history, connect a backend such as Supabase and implement database policies before accepting real customer data.
 
-## Data and privacy
-Plant collection data is stored in the visitor's browser using `localStorage`. Clearing browser site data may delete it. The JSON export feature lets visitors keep a backup. Uploaded photos are previewed locally and are not sent to a server by this version.
+## Deploy the website
+
+1. Extract this ZIP.
+2. Upload the contents of the `PlantDOC` folder (`index.html`, `style.css`, `script.js`, `README.md`, and `worker.js`) to the root of your GitHub repository. Do not upload an extra nested `PlantDOC` folder.
+3. In GitHub, open **Settings → Pages** and publish from branch `main`, folder `/ (root)`.
+4. Wait for GitHub Pages to publish the site. Copy its exact origin, such as `https://YOUR-USERNAME.github.io` (or your custom domain).
+
+## Deploy the Cloudflare Worker
+
+The file `worker.js` contains the complete backend code for `/diagnose`, `/diagnose-photo`, `/chat`, and `/health`.
+
+1. Open the existing `plantdoc-api` Worker in Cloudflare.
+2. Replace its current code with the complete contents of `worker.js`.
+3. Confirm the Workers AI binding exists with variable name **AI**.
+4. In Worker Settings → Variables, add a plain-text variable named **ALLOWED_ORIGIN** with the exact website origin from GitHub Pages, for example `https://YOUR-USERNAME.github.io`. Do not include a trailing slash or a page path. For a custom domain, use its origin instead.
+5. Deploy the Worker.
+6. Open `https://plantdoc-api.techingkukoi.workers.dev/health`. It should report `success: true` and list both model identifiers.
+7. Test text diagnosis, photo diagnosis and chat from the live website.
+
+The Worker uses:
+- Text: `@cf/qwen/qwen3.8-27b`
+- Vision: `@cf/moondream/moondream3.1-9B-A2B`
+
+Cloudflare may change model availability, limits or pricing. Check the current Workers AI model catalogue and usage before a public launch.
+
+## Photo requirements
+
+- JPG, PNG or WEBP only.
+- Maximum upload size: 5 MB.
+- Use clear, well-lit images showing affected leaves and the whole plant where possible.
+- The browser sends the image to your Cloudflare Worker for inference. This Worker code does not write the uploaded image to a database or object store.
+
+## Before public launch checklist
+
+- Set `ALLOWED_ORIGIN` to the exact production website origin.
+- Add rate limiting / abuse protection to AI endpoints.
+- Add a privacy notice explaining that photos are sent to Cloudflare Workers AI for analysis.
+- Connect a secure shared database and authentication for nursery listings and bookings.
+- Add seller verification, admin moderation, spam protection and consent for handling contact details.
+- Replace sample listings with verified nursery content and permissioned images.
+- Replace ordinary Amazon search links with approved affiliate URLs and a visible disclosure.
+- Test on mobile, slow connections and real plant photos; review AI accuracy with horticulture expertise.
